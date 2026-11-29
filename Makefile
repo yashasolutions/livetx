@@ -11,6 +11,7 @@ WEB_PKG  := ./cmd/livetx-web
 
 GO       ?= go
 DIST     := dist
+PREFIX   ?= $(HOME)/.local
 
 # Build-time tooling for the web UI (not needed to `go build` — generated .x.go
 # and the compiled app.css are committed; only regenerating them needs these).
@@ -42,6 +43,20 @@ cli: ## Build the CLI app
 .PHONY: web
 web: ## Build the web UI app (pure Go, no cgo — opens in Chrome app mode)
 	CGO_ENABLED=0 $(GO) build -o $(WEB_BIN) $(WEB_PKG)
+
+## ---- Install ----------------------------------------------------------------
+# The web UI embeds its CSS/JS, so the binary runs from anywhere. It still reads
+# .env (SONIOX_API_KEY) from, and writes transcript-*.txt into, the directory it
+# is started in: a launcher should cd somewhere that has .env first.
+
+.PHONY: install
+install: web ## Install the web UI into $(PREFIX)/bin (default ~/.local/bin)
+	install -Dm755 $(WEB_BIN) $(DESTDIR)$(PREFIX)/bin/$(WEB_BIN)
+	@echo "Installed $(DESTDIR)$(PREFIX)/bin/$(WEB_BIN)"
+
+.PHONY: uninstall
+uninstall: ## Remove the web UI from $(PREFIX)/bin
+	rm -f $(DESTDIR)$(PREFIX)/bin/$(WEB_BIN)
 
 ## ---- Web UI assets (gsx + Tailwind) --------------------------------------
 # Regenerating assets is a dev step; the outputs (ui/*.x.go, cmd/livetx-web/web/
