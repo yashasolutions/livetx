@@ -263,6 +263,11 @@ func openUI(url string) <-chan struct{} {
 			"--disable-background-networking",
 			"--disable-component-update",
 			"--disable-default-apps",
+			// The profile is throwaway and holds no secrets: keep Chrome off the
+			// OS keyring so it never asks to unlock KWallet / GNOME Keyring
+			// (Linux) or the login Keychain (macOS) on every launch.
+			"--password-store=basic",
+			"--use-mock-keychain",
 		)
 		if err := cmd.Start(); err == nil {
 			go func() {
